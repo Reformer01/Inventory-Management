@@ -1,15 +1,61 @@
-import { ReactNode } from 'react';
-import { Auth0Provider, withAuthenticationRequired, useAuth0 } from '@auth0/auth0-react';
+import { ReactNode, useEffect } from 'react';
+import { 
+  Auth0Provider, 
+  withAuthenticationRequired, 
+  useAuth0,
+  AppState,
+  CacheLocation 
+} from '@auth0/auth0-react';
 import { authConfig } from '../../config/auth';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { initializeDataService } from '../../services/dataService';
 
 interface AuthProviderProps {
   children: ReactNode;
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const { isAuthenticated, user } = useAuth0();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const initializeUserData = async () => {
+      if (isAuthenticated && user?.sub) {
+        try {
+          // Initialize data service for the current user
+          await initializeDataService(user.sub);
+          
+          // Store user info in local storage (optional)
+          localStorage.setItem('userId', user.sub);
+          
+          // Redirect to dashboard or intended URL
+          const returnTo = localStorage.getItem('returnTo') || '/';
+          localStorage.removeItem('returnTo');
+          navigate(returnTo);
+        } catch (error) {
+          console.error('Error initializing user data:', error);
+          // Handle error appropriately
+        }
+      }
+    };
+
+    initializeUserData();
+  }, [isAuthenticated, user, navigate]);
+
+  // Create a type-safe config object
+  const config = {
+    ...authConfig,
+    cacheLocation: 'localstorage' as CacheLocation, // Ensure type safety for cacheLocation
+    onRedirectCallback: (appState?: AppState) => {
+      // Store the intended URL before redirecting to login
+      if (appState?.returnTo) {
+        localStorage.setItem('returnTo', appState.returnTo);
+      }
+    }
+  };
+
   return (
-    <Auth0Provider {...authConfig}>
+    <Auth0Provider {...config}>
       {children}
     </Auth0Provider>
   );

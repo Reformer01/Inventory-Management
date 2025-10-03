@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Auth0Provider } from '@auth0/auth0-react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useAuth0 } from '@auth0/auth0-react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { Toaster } from 'react-hot-toast';
@@ -19,77 +19,81 @@ import AlertsTab from './components/AlertsTab';
 import { Navbar } from './components/auth/Navbar';
 import { LoginPage } from './components/auth/LoginPage';
 import { NotFound } from './components/NotFound';
-import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import { authConfig } from './config/auth';
+import { ProtectedRoute } from './components/auth/AuthProvider';
 import { queryClient } from './api/queryClient';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { logger } from './utils/logger';
 
-function App() {
+function AppContent() {
+  const { isAuthenticated, isLoading } = useAuth0();
+  const location = useLocation();
+
   useEffect(() => {
     // Initialize logger with Sentry DSN
     logger.init(import.meta.env.VITE_SENTRY_DSN || '');
   }, []);
 
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading Quantify...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <ErrorBoundary>
-      <Auth0Provider {...authConfig}>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <div className="min-h-screen bg-gray-50">
-              <Navbar />
+      <QueryClientProvider client={queryClient}>
+        <div className="min-h-screen bg-gray-50">
+          {isAuthenticated ? (
+            <Layout>
               <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <Routes>
-                        <Route index element={<Dashboard />} />
-                        <Route path="inventory" element={<InventoryTab />} />
-                        <Route path="products" element={<ProductsTab />} />
-                        <Route path="suppliers" element={<SuppliersTab />} />
-                        <Route path="orders" element={<PurchaseOrdersTab />} />
-                        <Route path="sales-orders" element={<SalesOrdersTab />} />
-                        <Route path="invoices" element={<InvoicesTab />} />
-                        <Route path="shipping" element={<ShippingTab />} />
-                        <Route path="payments" element={<VendorPaymentsTab />} />
-                        <Route path="tracking" element={<TrackingTab />} />
-                        <Route path="alerts" element={<AlertsTab />} />
-                      </Routes>
-                    </Layout>
-                  </ProtectedRoute>
-                } />
+                <Route index element={<Dashboard />} />
+                <Route path="inventory" element={<InventoryTab />} />
+                <Route path="products" element={<ProductsTab />} />
+                <Route path="suppliers" element={<SuppliersTab />} />
+                <Route path="orders" element={<PurchaseOrdersTab />} />
+                <Route path="sales-orders" element={<SalesOrdersTab />} />
+                <Route path="invoices" element={<InvoicesTab />} />
+                <Route path="shipping" element={<ShippingTab />} />
+                <Route path="payments" element={<VendorPaymentsTab />} />
+                <Route path="tracking" element={<TrackingTab />} />
+                <Route path="alerts" element={<AlertsTab />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
-            </div>
-            <Toaster position="top-right" />
-            <ReactQueryDevtools initialIsOpen={false} />
-          </BrowserRouter>
-        </QueryClientProvider>
-      </Auth0Provider>
+            </Layout>
+          ) : (
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
+            </Routes>
+          )}
+        </div>
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: '#363636',
+              color: '#fff',
+            },
+          }}
+        />
+        <ReactQueryDevtools initialIsOpen={false} />
+      </QueryClientProvider>
     </ErrorBoundary>
   );
 }
 
-export default App;
-  }, []);
-  }, []);
-
+function App() {
   return (
-    <ErrorBoundary>
-      <Auth0Provider {...authConfig}>
-        <QueryClientProvider client={queryClient}>
-          <div className="min-h-screen bg-gray-50">
-            <Navbar />
-            <Layout activeTab={activeTab} onTabChange={setActiveTab}>
-              {renderActiveComponent()}
-            </Layout>
-          </div>
-          <Toaster position="top-right" />
-          <ReactQueryDevtools initialIsOpen={false} />
-        </QueryClientProvider>
-      </Auth0Provider>
-    </ErrorBoundary>
+    <div className="App">
+      <AppContent />
+    </div>
   );
 }
 
