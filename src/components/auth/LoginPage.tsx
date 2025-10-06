@@ -7,17 +7,14 @@ import {
   Shield,
   TrendUp,
   Users,
-  ChartLineUp,
   X,
   CheckCircle,
   Warning,
   Sparkle,
   Rocket,
   Heart,
-  Target,
   Crown,
-  Lightning,
-  Diamond
+  Lightning
 } from '@phosphor-icons/react';
 
 export function LoginPage() {
@@ -95,8 +92,8 @@ export function LoginPage() {
           <p className="text-gray-600 text-lg font-medium">Loading Quantify...</p>
           <div className="flex justify-center mt-2 space-x-1">
             <Sparkle className="h-4 w-4 text-blue-400 animate-pulse" />
-            <Sparkle className="h-4 w-4 text-indigo-400 animate-pulse" delay={0.1} />
-            <Sparkle className="h-4 w-4 text-purple-400 animate-pulse" delay={0.2} />
+            <Sparkle className="h-4 w-4 text-indigo-400 animate-pulse" />
+            <Sparkle className="h-4 w-4 text-purple-400 animate-pulse" />
           </div>
         </div>
       </div>

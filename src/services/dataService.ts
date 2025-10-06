@@ -134,6 +134,16 @@ class DataService {
     return data.products || [];
   }
 
+  async getSuppliers(): Promise<Supplier[]> {
+    const data = await this.loadAllData();
+    return data.suppliers || [];
+  }
+
+  async getPurchaseOrders(): Promise<PurchaseOrder[]> {
+    const data = await this.loadAllData();
+    return data.purchaseOrders || [];
+  }
+
   async addProduct(product: Omit<Product, 'id'>): Promise<Product> {
     const data = await this.loadAllData();
     const newProduct = {
@@ -170,6 +180,84 @@ class DataService {
     await this.saveAllData({
       ...data,
       products: filteredProducts
+    });
+  }
+
+  async addSupplier(supplier: Omit<Supplier, 'id'>): Promise<Supplier> {
+    const data = await this.loadAllData();
+    const newSupplier = {
+      ...supplier,
+      id: this.generateId()
+    };
+
+    await this.saveAllData({
+      ...data,
+      suppliers: [...data.suppliers, newSupplier]
+    });
+
+    return newSupplier;
+  }
+
+  async updateSupplier(id: string, updates: Partial<Supplier>): Promise<Supplier> {
+    const data = await this.loadAllData();
+    const updatedSuppliers = data.suppliers.map((supplier: Supplier) =>
+      supplier.id === id ? { ...supplier, ...updates } : supplier
+    );
+
+    await this.saveAllData({
+      ...data,
+      suppliers: updatedSuppliers
+    });
+
+    return updatedSuppliers.find((supplier: Supplier) => supplier.id === id);
+  }
+
+  async deleteSupplier(id: string): Promise<void> {
+    const data = await this.loadAllData();
+    const filteredSuppliers = data.suppliers.filter((supplier: Supplier) => supplier.id !== id);
+
+    await this.saveAllData({
+      ...data,
+      suppliers: filteredSuppliers
+    });
+  }
+
+  async addPurchaseOrder(order: Omit<PurchaseOrder, 'id'>): Promise<PurchaseOrder> {
+    const data = await this.loadAllData();
+    const newOrder = {
+      ...order,
+      id: this.generateId()
+    };
+
+    await this.saveAllData({
+      ...data,
+      purchaseOrders: [...data.purchaseOrders, newOrder]
+    });
+
+    return newOrder;
+  }
+
+  async updatePurchaseOrder(id: string, updates: Partial<PurchaseOrder>): Promise<PurchaseOrder> {
+    const data = await this.loadAllData();
+    const updatedOrders = data.purchaseOrders.map((order: PurchaseOrder) =>
+      order.id === id ? { ...order, ...updates } : order
+    );
+
+    await this.saveAllData({
+      ...data,
+      purchaseOrders: updatedOrders
+    });
+
+    return updatedOrders.find((order: PurchaseOrder) => order.id === id);
+  }
+
+  async deletePurchaseOrder(id: string): Promise<void> {
+    const data = await this.loadAllData();
+    const filteredOrders = data.purchaseOrders.filter((order: PurchaseOrder) => order.id !== id);
+
+    await this.saveAllData({
+      ...data,
+      purchaseOrders: filteredOrders
     });
   }
 

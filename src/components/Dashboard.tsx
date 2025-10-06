@@ -1,14 +1,10 @@
 import { useState, useEffect } from 'react';
 import {
-  // Phosphor icons for better visual variety
   Cube,
-  TrendUp,
   Warning,
   ShoppingCart,
   CurrencyDollar,
-  Activity,
   Users,
-  Truck,
   ChartBar,
   ChartLine,
   Calendar,
@@ -19,22 +15,12 @@ import {
   Eye,
   Download,
   Share,
-  Funnel,
-  MagnifyingGlass,
   Gear,
-  Bell,
-  CheckCircle,
-  XCircle,
   Clock,
-  Target,
-  Fire,
-  Star,
-  Heart,
-  Lightning,
-  Crown,
-  Gem
+  Lightning
 } from '@phosphor-icons/react';
 import { dataService } from '../services/dataService';
+import { Product, PurchaseOrder } from '../types';
 
 interface DashboardStats {
   totalProducts: number;
@@ -63,16 +49,28 @@ export default function Dashboard() {
   const loadDashboardData = async () => {
     try {
       setIsLoading(true);
+
+      // Check if dataService is initialized
+      if (!dataService) {
+        console.warn('DataService not available');
+        return;
+      }
+
       const [products, suppliers, purchaseOrders] = await Promise.all([
         dataService.getProducts(),
-        dataService.getSuppliers ? dataService.getSuppliers() : [],
-        dataService.getPurchaseOrders ? dataService.getPurchaseOrders() : [],
+        dataService.getSuppliers(),
+        dataService.getPurchaseOrders(),
       ]);
 
-      // Calculate stats
-      const totalValue = products.reduce((sum, product) => sum + (product.unitPrice * product.currentStock), 0);
-      const lowStockItems = products.filter(product => product.currentStock <= product.minimumStock).length;
-      const pendingOrders = purchaseOrders.filter(order => order.status === 'pending').length;
+      // Calculate stats with proper typing
+      const totalValue = products.reduce((sum, product) =>
+        sum + (product.unitPrice * product.currentStock), 0);
+
+      const lowStockItems = products.filter((product) =>
+        product.currentStock <= product.minimumStock).length;
+
+      const pendingOrders = purchaseOrders.filter((order) =>
+        order.status === 'pending').length;
 
       setStats({
         totalProducts: products.length,
@@ -84,6 +82,15 @@ export default function Dashboard() {
       });
     } catch (error) {
       console.error('Error loading dashboard data:', error);
+      // Set default values in case of error
+      setStats({
+        totalProducts: 0,
+        totalValue: 0,
+        lowStockItems: 0,
+        pendingOrders: 0,
+        totalSuppliers: 0,
+        recentActivity: 0,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -161,7 +168,7 @@ export default function Dashboard() {
       item: 'Office Paper A4 (500 sheets)',
       time: '4 hours ago',
       type: 'update',
-      icon: Activity,
+      icon: ChartLine,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50'
     },
@@ -327,7 +334,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-3">
               <div className="h-10 w-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
-                <Activity className="h-5 w-5 text-white" weight="bold" />
+                <ChartLine className="h-5 w-5 text-white" weight="bold" />
               </div>
               <div>
                 <h3 className="text-xl font-bold text-gray-900">Recent Activity</h3>
